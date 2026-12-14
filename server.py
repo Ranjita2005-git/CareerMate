@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 # Create the MCP server
-mcp = MCPServer("CareerForge")
+mcp = MCPServer("CareerMate")
 
 PROFILE_PATH = Path(__file__).parent/"profile.json"
 # TEST_PROFILE_PATH = Path(__file__).parent/"test_profile.json"
