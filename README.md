@@ -76,13 +76,67 @@ Always review generated resumes before sharing them with recruiters.
 
 ## 🚀 Getting Started
 
-CareerMate is currently under active development. Installation and setup instructions will be documented as the project becomes more stable.
+CareerMate is currently under active development. Follow these steps to explore the sample candidate profile.
 
 ### Prerequisites
 
 - Python 3.11 or later
 - Git
-- Visual Studio Code 
+- Visual Studio Code (recommended)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Ranjita2005-git/CareerMate.git
+cd CareerMate
+```
+
+### 2. Create a virtual environment
+
+**Windows:**
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+```
+
+**Linux / macOS:**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+Dependency installation instructions will be finalized as the project structure stabilizes.
+
+### 4. Create your local profile
+
+CareerMate provides a sample profile in:
+
+```text
+examples/sample_profile.json
+```
+
+Copy it to the project root as your local profile:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item examples/sample_profile.json profile.json
+```
+
+**Linux / macOS:**
+
+```bash
+cp examples/sample_profile.json profile.json
+```
+
+You can now edit `profile.json` with your own professional information.
+
+**Privacy note:** Your personal `profile.json` is excluded from Git tracking. Never commit your private profile or sensitive information to a public repository.
+ 
 
 ## 🤝 Contributing
 
