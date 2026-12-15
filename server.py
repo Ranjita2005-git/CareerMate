@@ -1,13 +1,10 @@
-
 from mcp.server import MCPServer
 import json
-from pathlib import Path
-
+from config import PROFILE_PATH
 # Create the MCP server
 mcp = MCPServer("CareerMate")
 
-PROFILE_PATH = Path(__file__).parent/"profile.json"
-# TEST_PROFILE_PATH = Path(__file__).parent/"test_profile.json"
+
 # Register our first MCP tool
 @mcp.tool()
 def calculate_match_percentage(
