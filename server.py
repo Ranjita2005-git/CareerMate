@@ -2,9 +2,69 @@ from mcp.server import MCPServer
 import json
 import os
 import tempfile
+import re
 from config import PROFILE_PATH
 # Create the MCP server
 mcp = MCPServer("CareerMate")
+
+SUPPORTED_SKILLS = [
+    "Python",
+    "Java",
+    "JavaScript",
+    "C",
+    "C++",
+    "FastAPI",
+    "React",
+    "PostgreSQL",
+    "MySQL",
+    "MongoDB",
+    "Git",
+    "Docker",
+    "REST API",
+    "Machine Learning",
+    "Deep Learning",
+    "NumPy",
+    "Pandas",
+    "Scikit-learn",
+    "AWS",
+    "Linux"
+]
+
+def extract_skills(job_description:str) -> list[str]:
+    # description = job_description.lower()
+
+    extracted_skills = []
+
+    for skill in SUPPORTED_SKILLS:
+        if skill == "C":
+            pattern = r"(?<!\w)C(?![+#])(?!\w)"
+
+        elif skill == "C++":
+            pattern = r"(?<!\w)C\+\+(?!\w)"
+
+        else:
+            pattern = r"\b"+re.escape(skill)+r"\b"
+
+        if re.search(pattern,job_description,re.IGNORECASE):
+            extracted_skills.append(skill)
+    return extracted_skills
+
+@mcp.tool()
+def analyze_job_description(job_description:str) -> dict:
+    if not job_description.strip():
+        return{
+            "status":"error",
+            "message":"job description cannot be empty."
+
+        }
+    extracted_skills = extract_skills(job_description)
+    return{
+        "status":"success",
+        "message":"skills are extracted.",
+        "required_skills":extracted_skills,
+        "total_skills_found":len(extracted_skills)
+    }
+
 # Register our first MCP tool
 @mcp.tool()
 def calculate_match_percentage(
