@@ -1,10 +1,10 @@
 from mcp.server import MCPServer
 import json
+import os
+import tempfile
 from config import PROFILE_PATH
 # Create the MCP server
 mcp = MCPServer("CareerMate")
-
-
 # Register our first MCP tool
 @mcp.tool()
 def calculate_match_percentage(
@@ -28,7 +28,7 @@ def calculate_match_percentage(
     return round(percentage, 2)
 
 @mcp.tool()
-def init_profile(name:str,educataion:str) -> dict:
+def init_profile(name:str,education:str) -> dict:
     if PROFILE_PATH.exists():
         return{
             "message":"profile already exists",
@@ -36,7 +36,7 @@ def init_profile(name:str,educataion:str) -> dict:
         }
     profile_data = {
         "name":name,
-        "education":educataion,
+        "education":education,
         "skills":[],
         "experience":"",
         "projects":[]
@@ -61,7 +61,7 @@ def init_profile(name:str,educataion:str) -> dict:
 @mcp.tool()
 def validate_profile(profile:dict) -> dict:
     errors=[]
-    
+
     req_fields = {
     "name": str,
     "education": str,
@@ -70,25 +70,90 @@ def validate_profile(profile:dict) -> dict:
     "projects": list
     }
     for field, expected_type in req_fields.items():
-        
+
         if field not in profile:
             errors.append(f"missing required field:{field}")
-        
-        value = profile.get(field)
+            continue
+
+        value = profile[field]
+
+        if not isinstance(value, expected_type):
+            errors.append(f"{field} must be a {expected_type.__name__}")
+            continue
 
         if expected_type == str:
             if field in ("name", "education") and not value.strip():
                 errors.append(f"{field} must be a non-empty string.")
 
         elif expected_type == list:
-            if not isinstance(value, list):
-                errors.append(f"{field} must be a list.")
+            if not all(isinstance(item,str) for item in value):
+                errors.append(f"All items in {field} must be a string.")
 
     return{
             "valid":len(errors) == 0,
             "errors":errors
     }
 
+@mcp.tool()
+def update_profile(name:str | None = None,
+                   education:str| None = None,
+                   experience:str| None = None,
+                   skills:list[str]| None = None,
+                   projects:list[str]| None = None)->dict:
+    if not PROFILE_PATH.exists():
+        return{
+            "status":"error",
+            "message":"profile does not exist.First initialize it."
+        }
+    try:
+        with open(PROFILE_PATH,"r",encoding="utf-8") as file:
+            profile_data = json.load(file)
+    except json.JSONDecodeError:
+        return{
+            "status":"error",
+            "message":"invalid json"
+        }
+    updates = {
+        "name": name,
+        "education":education,
+        "experience":experience,
+        "skills":skills,
+        "projects":projects
+    }
+
+    for field,value in updates.items():
+        if value is not None:
+            profile_data[field] = value
+    validation_res = validate_profile(profile_data)
+    if not validation_res["valid"]:
+        return{
+            "status":"error",
+            "message":"profile validation failed",
+            "errors":validation_res["errors"]
+        }
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w",
+                                         encoding="utf-8",
+                                         dir=PROFILE_PATH.parent,
+                                         delete=False) as temp_file:
+            temp_path = temp_file.name
+            json.dump(profile_data,temp_file,indent=4)
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        os.replace(temp_path,PROFILE_PATH)
+    except OSError as error:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
+        return {
+            "status":"error",
+            "message":f"Could not update profile:{error}"
+        }
+    return{
+        "status":"success",
+        "message":"profile updated successfully",
+        "profile":profile_data
+    }
 
 # Register our first MCP Resource
 @mcp.resource("profile://candidate", mime_type="application/json")
@@ -97,12 +162,12 @@ def get_candidate_profile() -> dict:
         with open(PROFILE_PATH,"r",encoding="utf-8") as file:
            profile = json.load(file)
         return profile
-       
+
     except FileNotFoundError:
        raise ValueError("candidate not found")
     except json.JSONDecodeError:
        raise ValueError("Invalid json format")
-       
+
 
 @mcp.prompt()
 def resume_generation_prompt(job_description: str) -> str:
@@ -126,8 +191,6 @@ def resume_generation_prompt(job_description: str) -> str:
     - Use clear, professional language.
     - Identify missing skills honestly.
     """
-
-
 
 # Start the MCP server
 if __name__ == "__main__":
