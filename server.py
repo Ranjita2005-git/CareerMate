@@ -27,7 +27,8 @@ SUPPORTED_SKILLS = [
     "Pandas",
     "Scikit-learn",
     "AWS",
-    "Linux"
+    "Linux",
+    "C#"
 ]
 
 def extract_skills(job_description:str) -> list[str]:
@@ -36,19 +37,54 @@ def extract_skills(job_description:str) -> list[str]:
     extracted_skills = []
 
     for skill in SUPPORTED_SKILLS:
-        if skill == "C":
-            pattern = r"(?<!\w)C(?![+#])(?!\w)"
-
-        elif skill == "C++":
-            pattern = r"(?<!\w)C\+\+(?!\w)"
-
-        else:
-            pattern = r"\b"+re.escape(skill)+r"\b"
-
+        pattern = r"(?<!\w)"+ re.escape(skill) + r"(?!\w)"
         if re.search(pattern,job_description,re.IGNORECASE):
             extracted_skills.append(skill)
     return extracted_skills
 
+def match_skills(job_skills:list[str],candidate_skills:list[str]) -> dict:
+    matched_skills = []
+    missing_skills = []
+
+    candidate_skills_lower = {
+        skill.strip().lower()
+        for skill in candidate_skills
+        if isinstance(skill,str)
+    }
+    
+    for skill in job_skills:
+        if skill.strip().lower() in candidate_skills_lower:
+            matched_skills.append(skill)
+        else:
+            missing_skills.append(skill)
+
+    total_skills = len(job_skills)
+    match_percent = calculate_match_percentage(len(matched_skills),total_skills)
+
+    return {
+        "matched_skills":matched_skills,
+        "missing_skills":missing_skills,
+        "match_percentage":match_percent
+    }
+
+@mcp.tool()
+def match_profile_to_job(job_description:str) -> dict:
+    if not job_description.strip():
+        return{
+            "status":"error",
+            "message":"job description cannot be empty."
+        }
+    job_skills = extract_skills(job_description)
+    profile = get_candidate_profile()
+    candidate_skills = profile["skills"]
+
+    matched_skills = match_skills(job_skills,candidate_skills)
+
+    return{
+        "status":"success",
+        "job skills":job_skills,
+        **matched_skills
+    }
 @mcp.tool()
 def analyze_job_description(job_description:str) -> dict:
     if not job_description.strip():
@@ -65,7 +101,7 @@ def analyze_job_description(job_description:str) -> dict:
         "total_skills_found":len(extracted_skills)
     }
 
-# Register our first MCP tool
+
 @mcp.tool()
 def calculate_match_percentage(
     matched_skills: int,
