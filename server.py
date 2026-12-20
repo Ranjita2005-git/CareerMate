@@ -75,8 +75,28 @@ def match_profile_to_job(job_description:str) -> dict:
             "message":"job description cannot be empty."
         }
     job_skills = extract_skills(job_description)
-    profile = get_candidate_profile()
-    candidate_skills = profile["skills"]
+    if not job_skills:
+        return {
+            "status":"no_skills_found",
+            "message":"No supported skills were found in the job description.",
+            "job_skills":[]
+        }
+    try:
+        profile = get_candidate_profile()
+        validation_result = validate_profile(profile)
+
+        if not validation_result["valid"]:
+            return{
+                "status":"error",
+                "message":"Invalid candidate profile.",
+                "errors":validation_result["errors"]
+            }
+        candidate_skills = profile["skills"]
+    except(ValueError,KeyError) as err:
+        return{
+            "status":"error",
+            "message":str(err)
+        }
 
     matched_skills = match_skills(job_skills,candidate_skills)
 
