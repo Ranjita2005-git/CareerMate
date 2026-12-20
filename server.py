@@ -1,4 +1,5 @@
 from mcp.server import MCPServer
+from pathlib import Path
 import json
 import os
 import tempfile
@@ -66,6 +67,28 @@ def match_skills(job_skills:list[str],candidate_skills:list[str]) -> dict:
         "missing_skills":missing_skills,
         "match_percentage":match_percent
     }
+def load_resume_template() -> str:
+    template_path = Path(__file__).parent/"resume_template.md"
+
+    with open(template_path,"r",encoding="utf-8") as file:
+        return file.read()
+
+def fill_resume_template(profile:dict,relevant_skills:list[str]) -> str:
+    template = load_resume_template()
+
+    skills = ", ".join(relevant_skills)
+    projects = "\n".join (f"- {project}" for project in profile["projects"])
+
+    resume = template.format(
+        name = profile["name"],
+        education = profile["education"],
+        skills = skills,
+        experience = profile["experience"],
+        projects = projects
+    )
+
+    return resume
+
 
 @mcp.tool()
 def match_profile_to_job(job_description:str) -> dict:
@@ -102,9 +125,37 @@ def match_profile_to_job(job_description:str) -> dict:
 
     return{
         "status":"success",
-        "job skills":job_skills,
+        "job_skills":job_skills,
         **matched_skills
     }
+
+@mcp.tool()
+def generate_resume(job_description:str) -> dict:
+    matching_result = match_profile_to_job(job_description)
+
+    if matching_result["status"] != "success":
+        return matching_result
+
+    try:
+        profile = get_candidate_profile()
+        relevant_skills = matching_result["matched_skills"]
+
+        resume = fill_resume_template(profile,relevant_skills)
+
+        return{
+            "status":"success",
+            "resume":resume,
+            "relevant_skills":relevant_skills,
+            "missing_skills":matching_result["missing_skills"]
+
+        }
+    except(ValueError,OSError,KeyError) as err:
+        return{
+            "status":"error",
+            "message":str(err)
+        }
+
+
 @mcp.tool()
 def analyze_job_description(job_description:str) -> dict:
     if not job_description.strip():
