@@ -77,13 +77,19 @@ def fill_resume_template(profile:dict,relevant_skills:list[str]) -> str:
     template = load_resume_template()
 
     skills = ", ".join(relevant_skills)
-    projects = "\n".join (f"- {project}" for project in profile["projects"])
+    projects = "\n".join (f"- {project}" for project in profile["projects"]
+                            if project.strip())
+    if projects:
+        projects = f"## Projects\n{projects}"
 
+    experience = profile["experience"].strip()
+    if experience:
+        experience = f"## Experience\n{experience}"
     resume = template.format(
         name = profile["name"],
         education = profile["education"],
         skills = skills,
-        experience = profile["experience"],
+        experience = experience,
         projects = projects
     )
 

@@ -6,8 +6,6 @@
 ## Technical Skills
 {skills}
 
-## Experience
 {experience}
 
-## Projects
 {projects}
