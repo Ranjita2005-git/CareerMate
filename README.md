@@ -21,12 +21,30 @@ Finding the right job and presenting your skills effectively can be challenging.
 
 ## 🛠️ Tech Stack
 
-- Python
-- Model Context Protocol (MCP)
-- JSON
-- Git and GitHub
+- **Language:** Python
+- **Protocol:** Model Context Protocol (MCP)
+- **MCP Architecture:** Tools, Resources, Prompts
+- **Data Storage:** JSON, Local File System
+- **Python Libraries:** MCP SDK, JSON, OS, pathlib
+- **Version Control:** Git and GitHub
+- **Development Environment:** Visual Studio Code, Python Virtual Environment
 
 *Additional technologies and dependencies will be introduced as development progresses.*
+
+### MCP Resources and Prompts
+
+CareerMate uses all three core MCP primitives:
+
+**1. Tools**
+- Perform operations such as profile updates, skill extraction, job matching, and resume generation.
+
+**2. Resources**
+- `profile://candidate` – Exposes the locally stored candidate profile in JSON format through the MCP Resource interface.
+
+**3. Prompts**
+- `resume_generation_prompt` – Provides reusable instructions for generating professional, ATS-friendly resumes tailored to a job description.
+
+**Privacy:** Candidate profile data is stored locally on the user's machine. Resume-generation instructions emphasize accuracy and prohibit inventing qualifications or experience.
 
 ## 📂 Project Structure
 
