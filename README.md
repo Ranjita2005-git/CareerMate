@@ -32,37 +32,61 @@ Finding the right job and presenting your skills effectively can be challenging.
 
 ```text
 CareerMate/
-│
 ├── server.py
+├── config.py
+├── resume_template.md
+├── requirements.txt
+├── examples/
 ├── .gitignore
-├── README.md
-│
-└── profile.json  # Local user data (not committed)
+├── LICENSE
+└── README.md
 ```
 
-The project structure will evolve as new modules, tools, resources, and tests are added.
+
+### Local Profile Storage
+
+CareerMate stores personal profile data outside the repository.
+
+Default location:
+
+```text
+~/.careermate/profile.json
+```
+
+On Windows:
+
+```text
+C:\Users\<username>\.careermate\profile.json
+```
+
+You can customize the storage location using the
+`CAREERMATE_HOME` environment variable.
+
 
 ## 🚧 Development Status
 
-**Current version: Early Development (v0.1.0 – in progress)**
+**Current version: v0.1.0 — In Development**
 
-Implemented:
-- [x] Initial MCP server setup
+### Implemented
+
+- [x] MCP server setup
 - [x] MCP tool registration
-- [x] MCP resources
-- [x] MCP prompts
-- [x] JSON-based profile reading
-- [x] Profile initialization
-- [x] Profile validation
+- [x] MCP resources and prompts
+- [x] Profile initialization and validation
 - [x] Duplicate profile protection
+- [x] Local-first profile storage
+- [x] Job description skill extraction
+- [x] Candidate-job skill matching
+- [x] Match percentage calculation
+- [x] Tailored Markdown resume generation
+- [x] Optional resume sections
 
-Planned:
-- [ ] Job description analysis
-- [ ] Candidate-job skill matching
-- [ ] Tailored resume generation
-- [ ] Resume verification
+### Planned
+
+- [ ] Advanced resume verification
 - [ ] Application tracking
 - [ ] Automated testing
+- [ ] Additional resume templates
 
 ## 🔒 Privacy
 
@@ -73,6 +97,24 @@ CareerMate is designed around privacy and local data ownership.
 - No cloud storage or telemetry is planned by default.
 
 Always review generated resumes before sharing them with recruiters.
+
+## Available MCP Tools
+
+### 1. Profile Management
+- `init_profile` — Creates a new candidate profile.
+- `validate_profile` — Checks whether the profile is valid.
+- `update_profile` — Updates an existing profile.
+
+### 2. Job Analysis
+- `analyze_job_description` — Extracts skills from a job description.
+
+### 3. Skill Matching
+- `calculate_match_percentage` — Calculates the skill match score.
+- `match_profile_to_job` — Compares the candidate's skills with job requirements.
+
+### 4. Resume Generation
+- `generate_resume` — Generates a tailored Markdown resume based on the job description.
+
 
 ## 🚀 Getting Started
 
@@ -109,34 +151,46 @@ source venv/bin/activate
 
 ### 3. Install dependencies
 
-Dependency installation instructions will be finalized as the project structure stabilizes.
-
-### 4. Create your local profile
-
-CareerMate provides a sample profile in:
-
-```text
-examples/sample_profile.json
-```
-
-Copy it to the project root as your local profile:
-
-**Windows PowerShell:**
-
-```powershell
-Copy-Item examples/sample_profile.json profile.json
-```
-
-**Linux / macOS:**
+With the virtual environment activated, run:
 
 ```bash
-cp examples/sample_profile.json profile.json
+python -m pip install -r requirements.txt
 ```
 
-You can now edit `profile.json` with your own professional information.
+This installs the MCP SDK and its required dependencies.
 
-**Privacy note:** Your personal `profile.json` is excluded from Git tracking. Never commit your private profile or sensitive information to a public repository.
- 
+### 4. Local profile storage
+
+CareerMate stores your professional profile locally at:
+
+~/.careermate/profile.json
+
+On Windows, this corresponds to:
+
+C:\Users\<username>\.careermate\profile.json
+
+The storage directory is automatically created when
+CareerMate loads its configuration.
+
+You can customize the directory using the
+`CAREERMATE_HOME` environment variable.
+
+**Privacy:** Never commit your personal profile to GitHub.
+
+### 5. Start the MCP server
+
+With the virtual environment activated, run:
+
+```bash
+python server.py
+```
+
+The server runs using the standard input/output (stdio) transport.
+
+It may appear idle while waiting for an MCP client to connect.
+This is expected behaviour.
+
+To stop the server manually, press `Ctrl + C`.
 
 ## 🤝 Contributing
 
@@ -153,6 +207,10 @@ CareerMate aims to be:
 - Transparent and user-controlled
 
 ## 📜 License
-This project is intended to be released under the MIT License. The license file will be added separately.
+
+CareerMate is licensed under the MIT License.
+You are free to use, modify, and distribute this project under the terms of the [MIT License](LICENSE).
+
+Copyright (c) 2026 Ranjita Das.
 ---
 **Built with Python and MCP, for a smarter career journey.** 
