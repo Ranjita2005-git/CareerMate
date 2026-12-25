@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "CareerMate": {
+      "command": "PATH_TO_PYTHON",
+      "args": [
+        "PATH_TO_CAREERMATE/server.py"
+      ]
+    }
+  }
+}
