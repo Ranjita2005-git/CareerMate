@@ -22,3 +22,6 @@ test_profile_backup.json
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Agensi distribution package
+CareerMate-Agensi-v1.0.0.zip
