@@ -1,0 +1,16 @@
+{
+  "name": "Alex Morgan",
+  "education": "B.Tech Computer Science",
+  "skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "JavaScript",
+    "Git"
+  ],
+  "experience": "Beginner",
+  "projects": [
+    "CareerMate MCP",
+    "Student Management System"
+  ]
+}
